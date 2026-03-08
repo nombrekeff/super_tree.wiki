@@ -49,13 +49,12 @@ Suggested reading order:
 
 ## Preview Gallery
 
-### File System Explorer + Search
-
-![File System Explorer with search active](images/file-system-search-macos.png)
-
-### Todo List Tree
-
-![Todo tree example preview](images/todo-tree-macos.png)
+<table>
+	<tr>
+		<td align="center"><strong>File System Explorer + Search</strong><br><img src="images/file-system-search-macos.png" alt="File System Explorer with search active" width="360" /></td>
+		<td align="center"><strong>Todo List Tree</strong><br><img src="images/todo-tree-macos.png" alt="Todo tree example preview" width="360" /></td>
+	</tr>
+</table>
 
 ## Quick Task Routing
 
