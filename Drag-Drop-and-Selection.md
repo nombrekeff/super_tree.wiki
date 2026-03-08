@@ -1,110 +1,137 @@
 # Drag Drop and Selection
 
-This page explains selection semantics, keyboard behavior, and drag-and-drop mechanics.
+Use this page to set up desktop-grade selection and drag/drop behavior safely.
 
-## 1. Selection Modes
+## 1. Selection basics
 
-Configured via `TreeViewConfig.selectionMode`:
+Configured with `TreeViewConfig.selectionMode`:
 
-- `none`
-- `single`
-- `multiple`
+- `SelectionMode.none`
+- `SelectionMode.single`
+- `SelectionMode.multiple`
 
-Controller state is always authoritative:
+Controller state is authoritative:
 
 - `selectedNodeIds`
 - `selectedNodeId`
-- anchor ID for range selection
+- range anchor (used by `selectRange(...)`)
 
-## 2. Keyboard Selection and Navigation
+## 2. Keyboard behavior (desktop parity)
 
-Built-in `SuperTreeView` shortcuts include:
+Built-in behavior includes:
 
-- Down/up: move selection
-- Shift+down/up: extend range selection
-- Home/end: jump to first/last visible node
-- Right/left: expand/traverse or collapse/parent
-- Enter: primary action (rename or toggle expansion)
-- Space: toggle expansion
+- up/down: move selection
+- shift + up/down: extend selection range
+- home/end: jump to first/last visible node
+- right/left: expand/traverse or collapse/parent
+- enter: primary row action
+- space: toggle expansion
 
-This behavior maps to desktop tree expectations.
+For platform docs and shortcut references, see [Keyboard Shortcuts and Desktop UX](Keyboard-Shortcuts-and-Desktop-UX).
 
-## 3. Range Selection Semantics
+## 3. Range selection semantics
 
-`selectRange(targetId)`:
+`selectRange(targetId)` uses visible order from `flatVisibleNodes`.
 
-- Uses anchor node and visible list order.
-- Selects contiguous range between anchor and target.
-- Keeps original anchor for subsequent range extension.
+Implication:
 
-If your filter or expansion state changes, visible ordering can change. Re-validate range behavior in those states.
+- changing filter or expansion state changes visible order,
+- range results can change,
+- re-validate range-dependent actions after search/filter updates.
 
-## 4. Top-Level Selection for Bulk Moves
+## 4. Multi-select bulk move safety
 
-`getSelectedNodesInVisibleOrder(topLevelOnly: true)` excludes descendants of selected ancestors.
+Use `getSelectedNodesInVisibleOrder(topLevelOnly: true)` before batch operations.
 
-Why this matters:
+Why:
 
-- Bulk drag operations should not move both parent and child duplicates.
+- avoids moving both a parent and its already-selected child,
+- keeps batch moves predictable,
+- matches desktop file-explorer behavior.
 
-## 5. Drag-and-Drop Basics
+## 5. Drag/drop configuration
 
-Enable with `TreeViewConfig.enableDragAndDrop: true`.
+Enable drag/drop:
 
-Drop position types:
+```dart
+const TreeViewConfig<FileSystemItem>(
+	selectionMode: SelectionMode.multiple,
+	enableDragAndDrop: true,
+)
+```
 
-- `above`
-- `inside`
-- `below`
+Drop positions:
 
-UI sensitivity settings:
+- `NodeDropPosition.above`
+- `NodeDropPosition.inside`
+- `NodeDropPosition.below`
+
+Sensitivity controls in `TreeDragAndDropConfig`:
 
 - `dropEdgeBandFraction`
 - `dropEdgeBandFractionForLeaf`
 - `dropPositionHysteresisPx`
 
-## 6. Drop Validation Hooks
+## 6. Drop validation hooks
 
-`TreeViewConfig` supports:
+Use `TreeViewConfig.dragAndDrop` callbacks for domain rules:
 
 - `canAcceptDrop(draggedNode, targetNode, position)`
 - `canAcceptDropMany(draggedNodes, targetNode, position)`
 
-Use these for domain rules (permissions, locked nodes, cross-root constraints).
+```dart
+final TreeViewConfig<FileSystemItem> logic = TreeViewConfig<FileSystemItem>(
+	selectionMode: SelectionMode.multiple,
+	enableDragAndDrop: true,
+	dragAndDrop: TreeDragAndDropConfig<FileSystemItem>(
+		canAcceptDrop: (
+			TreeNode<FileSystemItem> dragged,
+			TreeNode<FileSystemItem> target,
+			NodeDropPosition position,
+		) {
+			if (position == NodeDropPosition.inside && !target.data.canHaveChildren) {
+				return false;
+			}
+			return true;
+		},
+	),
+);
+```
 
-## 7. Auto-Scroll While Dragging
+## 7. Auto-scroll while dragging
 
-Tune for large trees:
+Tune for large trees using `TreeDragAndDropConfig`:
 
-- `enableDragAutoScroll`
-- `dragAutoScrollEdgeThresholdPx`
-- `dragAutoScrollMaxStepPx`
+- `enableAutoScroll`
+- `autoScrollEdgeThresholdPx`
+- `autoScrollMaxStepPx`
 
-Test on desktop and touch devices because pointer dynamics differ.
+Validate on both desktop and touch screens.
 
-## 8. Safety and Integrity
+## 8. Integrity and failure behavior
 
-Controller move operations enforce:
+Controller move guards prevent invalid graph updates:
 
-- No cycles
-- No self-drop within same dragged selection
-- Atomic restore if a multi-node move cannot complete
+- cycle creation,
+- self-drop collisions,
+- partial batch failures.
 
-When move fails, inspect `lastIntegrityIssue`.
+On failures, inspect `lastIntegrityIssue` and `integrityIssuesByNodeId`.
 
-## 9. Side-Effect Checklist
+## 9. Side-effect checklist
 
-Validate combinations:
+Validate:
 
-- Multi-select + drag/drop
-- Active search + drag/drop
-- Sorted tree + drag/drop
-- Context menu + selected set + delete
-- Keyboard traversal after reorder
+- multi-select + drag/drop,
+- active search + drag/drop,
+- sorted trees + drag/drop,
+- delete actions with mixed selected ancestors/children,
+- keyboard traversal after reorder.
 
-## Related Topics
+## Technical Deep Dive
 
+- [Keyboard Shortcuts and Desktop UX](Keyboard-Shortcuts-and-Desktop-UX)
 - [TreeController Guide](TreeController-Guide)
 - [State Persistence and Events](State-Persistence-and-Events)
 - [Testing and Quality](Testing-and-Quality)
-- [File System Explorer](File-System-Explorer)
+- [Troubleshooting](Troubleshooting)

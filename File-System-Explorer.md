@@ -96,10 +96,13 @@ From `example/lib/examples/file_system_example.dart`:
 - Listen to `controller.events` and persist only structural changes.
 - Add lazy loading for large remote directories.
 
-## Related Topics
+## Technical Deep Dive
 
 - [Search and Filtering](Search-and-Filtering)
 - [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [Keyboard Shortcuts and Desktop UX](Keyboard-Shortcuts-and-Desktop-UX)
 - [State Persistence and Events](State-Persistence-and-Events)
 - [Async Lazy Loading](Async-Lazy-Loading)
 - [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- [Sorting Strategy](Sorting-Strategy)
+- [Icon Providers and Visual Customization](Icon-Providers-and-Visual-Customization)

@@ -99,12 +99,12 @@ Checks:
 Possible causes:
 
 - payload has stale IDs
-- restore called before roots/index are ready
+- restore called before roots/index are initialized
 - lazy-loaded branches are not loaded yet
 
 Checks:
 
-- call `fromJson` only after controller roots are ready
+- call `fromJson` only after controller roots are initialized
 - perform a second restore pass after lazy-loading if needed
 
 ## 9. Context Menu Not Showing

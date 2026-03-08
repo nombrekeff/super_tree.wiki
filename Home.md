@@ -1,13 +1,13 @@
 # Super Tree Wiki
 
-This wiki is the deep technical documentation for `super_tree`, a high-performance and highly customizable tree view package for Flutter.
+Practical guides for `super_tree`, from first render to robust behavior.
 
-If you are integrating this into a production app, read this wiki as a sequence:
+Suggested reading order:
 
-1. Learn the mental model and API surface.
-2. Pick interaction and search strategies.
-3. Validate side effects (state, selection, persistence, empty/no-match/failure states).
-4. Add tests for the behavior you depend on.
+1. Build a basic tree.
+2. Add selection, search, and drag/drop.
+3. Validate side effects (state, persistence, empty/no-match/failure paths).
+4. Add tests for the behaviors your screen depends on.
 
 ## Documentation Map
 
@@ -27,11 +27,14 @@ If you are integrating this into a production app, read this wiki as a sequence:
 
 - [Search and Filtering](Search-and-Filtering)
 - [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [Keyboard Shortcuts and Desktop UX](Keyboard-Shortcuts-and-Desktop-UX)
 - [Async Lazy Loading](Async-Lazy-Loading)
 
 ### UI and Integration
 
 - [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- [Icon Providers and Visual Customization](Icon-Providers-and-Visual-Customization)
+- [Sorting Strategy](Sorting-Strategy)
 - [Examples Cookbook](Examples-Cookbook)
 
 ### Quality and Operations
@@ -61,10 +64,13 @@ If you are integrating this into a production app, read this wiki as a sequence:
 - I need method-level reference by concern: [API Reference](API-Reference)
 - I need robust search behavior and highlight metadata: [Search and Filtering](Search-and-Filtering)
 - I need desktop-grade interactions (shortcuts, multi-select, drag/drop): [Drag Drop and Selection](Drag-Drop-and-Selection)
+- I need a focused shortcut and desktop parity reference: [Keyboard Shortcuts and Desktop UX](Keyboard-Shortcuts-and-Desktop-UX)
 - I need lazy loading with retries: [Async Lazy Loading](Async-Lazy-Loading)
-- I need a ready-to-use file tree or todo tree UI: [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- I need a prebuilt file tree or todo tree UI: [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- I need sorting patterns and side-effect notes: [Sorting Strategy](Sorting-Strategy)
+- I need custom icons and visual consistency guidance: [Icon Providers and Visual Customization](Icon-Providers-and-Visual-Customization)
 - I need to persist expansion/selection state and react to mutations: [State Persistence and Events](State-Persistence-and-Events)
-- I need a production-readiness checklist and test strategy: [Testing and Quality](Testing-and-Quality)
+- I need a validation checklist and test strategy: [Testing and Quality](Testing-and-Quality)
 - I need known pitfalls and fixes: [Troubleshooting](Troubleshooting)
 
 ## Keep Docs and Media in Sync

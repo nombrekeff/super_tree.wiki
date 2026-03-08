@@ -1,8 +1,8 @@
 # Getting Started
 
-This guide takes you from installation to a production-safe baseline integration.
+This guide gets you to a reliable baseline quickly.
 
-If you only copy one thing from this page: start with stable node IDs and keep controller lifecycle in widget state.
+If you only keep one rule: use stable node IDs and own controller lifecycle in widget state.
 
 ## 1. Install
 
@@ -112,9 +112,9 @@ searchController.clearSearch();
 
 Search behavior details: [Search and Filtering](Search-and-Filtering)
 
-## 6. Add Production Guardrails
+## 6. Add Validation Guardrails
 
-Before shipping:
+Before release:
 
 - Verify unique IDs for all nodes.
 - Verify empty tree behavior.
@@ -132,10 +132,13 @@ Quality guidance: [Testing and Quality](Testing-and-Quality)
 - Controller internals and mutations: [TreeController Guide](TreeController-Guide)
 - Search strategy and match metadata: [Search and Filtering](Search-and-Filtering)
 - Desktop interactions and drag/drop: [Drag Drop and Selection](Drag-Drop-and-Selection)
+- Shortcut map and desktop/mobile parity: [Keyboard Shortcuts and Desktop UX](Keyboard-Shortcuts-and-Desktop-UX)
 - Lazy loading and retries: [Async Lazy Loading](Async-Lazy-Loading)
-- Ready-made UIs: [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- Sorting patterns and tradeoffs: [Sorting Strategy](Sorting-Strategy)
+- Prebuilt UIs: [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- Custom icons and visual consistency: [Icon Providers and Visual Customization](Icon-Providers-and-Visual-Customization)
 
-## Related Topics
+## Technical Deep Dive
 
 - [Home](Home)
 - [Technical Guide](Technical-Guide)

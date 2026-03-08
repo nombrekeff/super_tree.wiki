@@ -1,66 +1,71 @@
 # Prebuilt Widgets and Themes
 
-`super_tree` includes prebuilt widgets and theme presets to speed up common use cases.
+Use this page when you want a strong default UI fast, then targeted customization.
 
-## 1. FileSystemSuperTree
+## Quick Start
 
-`FileSystemSuperTree` wraps `SuperTreeView<FileSystemItem>` with file-system-oriented defaults.
+```dart
+final SuperTreeThemePreset preset = SuperTreeThemes.vscode();
 
-Inputs:
+FileSystemSuperTree(
+	controller: fileController,
+	style: preset.treeStyle,
+	fileSystemTheme: preset.fileSystemTheme,
+	logic: const TreeViewConfig<FileSystemItem>(
+		selectionMode: SelectionMode.multiple,
+		enableDragAndDrop: true,
+	),
+)
+```
 
-- `controller` or `roots`
-- `style` and `logic`
-- `fileSystemTheme` and/or `iconProvider`
-- optional `prefixBuilder`, `contentBuilder`, `trailingBuilder`
-- context menu builders
+## 1. `FileSystemSuperTree`
 
-Default behavior:
+Use when your nodes are `FileSystemItem` and you want explorer-style defaults.
 
-- Prefix icons from icon provider
-- Content labels with `TreeHighlightedLabel`
-- Match-highlight integration through controller matched indices
+- Uses icon-provider-based prefixes.
+- Uses `TreeHighlightedLabel` by default for search highlighting.
+- Supports the same builder hooks as `SuperTreeView` when you need overrides.
 
-## 2. TodoListSuperTree
+Common inputs:
 
-`TodoListSuperTree` wraps `SuperTreeView<TodoItem>` with checkbox-first UX.
+- Data: `controller` or `roots`
+- Behavior: `logic`
+- Visuals: `style`, `fileSystemTheme`, `iconProvider`
+- Custom rendering: `prefixBuilder`, `contentBuilder`, `trailingBuilder`
+- Menus: `contextMenuBuilder`, `rootContextMenuBuilder`
 
-Default behavior:
+## 2. `TodoListSuperTree`
 
-- Tri-state checkbox for parent nodes
-- Descendant propagation on toggle
-- Ancestor sync after child toggles
-- Completion-aware label styling (line-through)
-- Optional `onTodoChanged` callback
+Use when your nodes are `TodoItem` and you want checkbox-first interactions.
 
-Default sort:
+- Tri-state parent checkbox behavior is built in.
+- Child toggles recompute parent completion state.
+- Default sort is incomplete-first, then title alphabetical.
+- `onTodoChanged` lets you persist/sync external models.
 
-- incomplete first, then title alphabetical
+## 3. `TreeViewStyle`
 
-## 3. TreeViewStyle
+Use for visual language. Keep reusable style tokens here, not in row builders.
 
-Use `TreeViewStyle` to adjust visual behavior:
+- Spacing: `padding`, `indentAmount`
+- Row colors: `idleColor`, `hoverColor`, `selectedColor`
+- Drag visuals: `dragAndDrop.indicatorColor`
+- Text: `textStyle`, `labelStyle`
+- Motion: `expandAnimationDuration`
 
-- `padding`
-- `indentAmount`
-- `idleColor`, `hoverColor`, `selectedColor`
-- `dropIndicatorColor`
-- `expandAnimationDuration`
-- `textStyle`, `labelStyle`
+## 4. `TreeViewConfig<T>`
 
-## 4. TreeViewConfig<T>
+Use for interaction semantics.
 
-Use `TreeViewConfig` for interaction behavior:
+- Expansion: `expansionTrigger`
+- Selection: `selectionMode`
+- Renaming: `namingStrategy`
+- Tap hooks: `onNodeTap`, `onNodeDoubleTap`
+- Drag/drop: `enableDragAndDrop`, `dragAndDrop`
+- Sorting default: `defaultSortComparator`
+- Diagnostics: `debugMode`
 
-- `expansionTrigger`
-- `enableDragAndDrop`
-- `selectionMode`
-- `namingStrategy`
-- `defaultSortComparator`
-- drop acceptance callbacks
-- drag auto-scroll tuning
-- `debugMode`
-
-## 5. SuperTreeThemes Presets
+## 5. Theme presets with `SuperTreeThemes`
 
 Built-in presets:
 
@@ -68,39 +73,39 @@ Built-in presets:
 - `SuperTreeThemes.material()`
 - `SuperTreeThemes.compact()`
 
-Each preset includes:
+Each preset returns `SuperTreeThemePreset`:
 
 - `treeStyle`
 - optional `fileSystemTheme`
-- recommended host colors
-- `toThemeData()` helper for container screen styling
+- host colors (`sidebarColor`, `surfaceColor`, etc.)
+- `toThemeData()` helper for container screens
 
-## 6. Icon Providers
+## 6. Icon providers
 
-Available file-system icon providers:
+Use these for file-tree icon strategy:
 
 - `MaterialFileSystemIconProvider`
 - `CupertinoFileSystemIconProvider`
+- Custom provider by implementing `SuperTreeIconProvider<T>`
 
-Use `prefixBuilderFromIconProvider(...)` for consistent icon mapping.
+Helper:
 
-## 7. Recommended Pattern
+- `prefixBuilderFromIconProvider(...)` turns a provider into a `prefixBuilder`.
 
-1. Start with prebuilt widget defaults.
-2. Override only one builder at a time.
-3. Keep interaction behavior in `TreeViewConfig`.
-4. Keep reusable visual language in style/theme objects.
+## 7. Side-effect checks
 
-## 8. Side-Effect Checks
+When overriding builders, verify:
 
-When overriding builders:
+- `renameField` is rendered when present.
+- highlighted matches are still visible during search.
+- right-click/long-press context menus still appear.
+- keyboard selection and focus behavior still work.
 
-- Preserve rename flow by rendering `renameField` when present.
-- Preserve search highlight visibility when using custom text widgets.
-- Preserve context menu affordances and hover selection feedback.
+## Technical Deep Dive
 
-## Related Topics
-
+- [Icon Providers and Visual Customization](Icon-Providers-and-Visual-Customization)
+- [Sorting Strategy](Sorting-Strategy)
+- [Drag Drop and Selection](Drag-Drop-and-Selection)
 - [API Reference](API-Reference)
 - [File System Explorer](File-System-Explorer)
 - [Todo List Tree](Todo-List-Tree)

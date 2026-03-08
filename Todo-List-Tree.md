@@ -84,10 +84,12 @@ This allows both natural-language and status-based filtering.
 	- No-selection state remains informative.
 	- No-match state has an immediate recovery action.
 
-## Related Topics
+## Technical Deep Dive
 
 - [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
 - [Search and Filtering](Search-and-Filtering)
 - [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [Keyboard Shortcuts and Desktop UX](Keyboard-Shortcuts-and-Desktop-UX)
+- [Sorting Strategy](Sorting-Strategy)
 - [Testing and Quality](Testing-and-Quality)
 - [Troubleshooting](Troubleshooting)

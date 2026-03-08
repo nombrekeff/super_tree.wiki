@@ -43,7 +43,7 @@ A change in one domain often affects another. Example: active search changes vis
 
 ## Desktop-First Interaction Model
 
-`SuperTreeView` ships with built-in keyboard intents/actions:
+`SuperTreeView` includes built-in keyboard intents/actions:
 
 - Navigation: up/down/home/end.
 - Expansion traversal: right/left.

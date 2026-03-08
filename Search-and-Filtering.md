@@ -1,118 +1,108 @@
 # Search and Filtering
 
-This page documents how query filtering works in `super_tree`, including matcher composition, expansion behavior, and edge cases.
+Use `TreeSearchController<T>` when you need query filtering, highlight metadata, and predictable expand/restore behavior.
 
-## 1. Components Involved
+## Quick Start
 
-- `TreeSearchController<T>` orchestrates query lifecycle.
-- `TreeController<T>` receives filter predicate and match metadata.
-- `FuzzyTreeFilter<T>` composes keyword rules, custom matchers, and fuzzy fallback.
-- `TreeHighlightedLabel` renders match highlights from matched indices.
+```dart
+final TreeSearchController<FileSystemItem> searchController = TreeSearchController<FileSystemItem>(
+	treeController: controller,
+	labelProvider: (FileSystemItem item) => item.name,
+	expansionBehavior: TreeSearchExpansionBehavior.expandMatchesAndAncestors,
+);
 
-## 2. Query Lifecycle
+searchController.search('read');
+searchController.clearSearch();
+```
 
-When `search(query)` is called:
+## 1. How search works
 
-1. Query is trimmed.
-2. If entering search mode (previous query empty), expansion snapshot is captured.
-3. Matches are computed over all nodes (respecting optional `baseFilter`).
-4. Expansion strategy is applied.
-5. Filter is applied to the tree controller with `matchedIndicesByNodeId`.
+When `search(query)` runs:
 
-When clearing search:
+1. The query is trimmed.
+2. Expansion state is snapshotted on first non-empty query.
+3. Matches are computed across nodes.
+4. Expansion behavior is applied.
+5. Filter + `matchedIndicesByNodeId` are applied to `TreeController`.
 
-- Query is reset.
-- If `baseFilter` exists, it is re-applied. Otherwise filter is cleared.
-- Expansion snapshot is restored when `restoreExpansionOnClear` is true.
+When `clearSearch()` runs:
 
-## 3. Expansion Behavior Options
+- query is reset,
+- base filter is restored (if configured),
+- previous expansion state is restored (when `restoreExpansionOnClear` is `true`).
+
+## 2. Expansion behavior options
 
 `TreeSearchExpansionBehavior`:
 
-- `none`: do not change expansion state.
-- `expandMatches`: expand matched nodes that have children.
-- `expandAncestors`: ensure path to matches is visible.
-- `expandMatchesAndAncestors`: combines both.
+- `none`
+- `expandMatches`
+- `expandAncestors`
+- `expandMatchesAndAncestors`
 
-Use `expansionStrategy` for full custom logic.
+Use `expansionStrategy` when you need custom expansion logic.
 
-## 4. Matching Strategies
+## 3. Matching strategies
 
-### Default
+Default matcher:
 
-`defaultTreeFuzzyMatcher` performs ordered-character matching and returns:
+- `defaultTreeFuzzyMatcher(...)`
 
-- Match score (lower is better)
-- Matched character indices for highlight rendering
+Composable matcher pipeline:
 
-### Composed with FuzzyTreeFilter<T>
+- `FuzzyTreeFilter<T>` checks `keywordRules`, then `customMatchers`, then fuzzy fallback.
 
-`FuzzyTreeFilter` evaluates in this order:
+Example with extension matching:
 
-1. `keywordRules`
-2. `customMatchers`
-3. `fuzzyMatcher`
+```dart
+final FuzzyTreeFilter<FileSystemItem> filter = FuzzyTreeFilter<FileSystemItem>(
+	customMatchers: <TreeNodeQueryMatcher<FileSystemItem>>[
+		FuzzyTreeFilter.extensionSuffixMatcher<FileSystemItem>(
+			nodePredicate: (TreeNode<FileSystemItem> node) => node.data.isFile,
+		),
+	],
+);
 
-This keeps domain terms explicit while preserving fuzzy fallback.
+final TreeSearchController<FileSystemItem> searchController = TreeSearchController<FileSystemItem>(
+	treeController: controller,
+	labelProvider: (FileSystemItem item) => item.name,
+    // set searchMatcher
+	searchMatcher: filter.asSearchMatcher(),
+);
+```
 
-## 5. Keyword Rules
+## 4. Base filters
 
-Use `TreeFilterKeywordRule<T>` for domain semantics.
-
-Example patterns:
-
-- Todo status terms (`done`, `open`)
-- File terms (`folder`, `binary`, `generated`)
-- Permission terms (`granted`, `blocked`)
-
-## 6. Custom Matchers
-
-Use custom matchers for specialized terms.
-
-Built-in helper:
-
-- `FuzzyTreeFilter.extensionSuffixMatcher(...)`
-
-Example use:
-
-- File trees: `.dart`, `.md`, `.yaml` suffix matching
-
-## 7. Base Filters
-
-`TreeSearchController.baseFilter` is useful when search should only apply inside an existing subset.
+Use `baseFilter` when search should run only inside an existing subset.
 
 Examples:
 
-- Hide archived nodes globally, search only active ones.
-- Limit search to selected project subtree.
+- hide archived nodes globally,
+- search only active tasks,
+- limit to a specific project tree.
 
-## 8. No-Match UX
+## 5. No-match UX
 
-When query has no matches:
+When no rows match:
 
-- `flatVisibleNodes` may be empty.
-- UI should present a visible recovery action (`Clear search`).
-- Keep query visible so users understand current filter state.
+- keep the query visible,
+- show a clear recovery action (`Clear search`),
+- avoid silent empty panels with no explanation.
 
-## 9. Repeated Action and Edge Cases
+## 6. Side-effect checks
 
-Validate:
+Validate these flows:
 
-- Reopening search repeatedly does not leak focus state.
-- Clearing search repeatedly is idempotent.
-- Query with leading/trailing spaces behaves as expected (trimmed).
-- Query changes during drag/rename do not corrupt selection.
+- repeated open/close search actions,
+- repeated `clearSearch()` calls,
+- search while drag and rename are active,
+- filtered visibility changes that affect range selection order.
 
-## 10. Recommended UI Contract
-
-- Always show current query when search is visible.
-- Show clear button only when query non-empty.
-- Provide keyboard close (`Esc`) and open (`Ctrl/Cmd+F`).
-- Use highlight metadata to reinforce why rows are visible.
-
-## Related Topics
+## Technical Deep Dive
 
 - [TreeController Guide](TreeController-Guide)
+- [API Reference](API-Reference)
 - [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [State Persistence and Events](State-Persistence-and-Events)
 - [File System Explorer](File-System-Explorer)
 - [Todo List Tree](Todo-List-Tree)
