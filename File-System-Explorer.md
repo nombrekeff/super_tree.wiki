@@ -1,13 +1,12 @@
 # File System Explorer
 
-## Related Topics
+This example demonstrates a VS Code-style tree workflow with:
 
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [Todo List Tree](Todo-List-Tree)
-- [Technical Guide](Technical-Guide)
-
-This example demonstrates a desktop-style explorer experience with search, sorting, context menus, and drag-and-drop.
+- Search (`Ctrl/Cmd+F`, `Esc`)
+- Context menus on nodes and root surface
+- Drag-and-drop with multi-selection
+- Theme presets and sort modes
+- Empty/no-selection/no-match right-panel states
 
 ## Preview
 
@@ -22,66 +21,85 @@ cd example
 flutter run -d macos
 ```
 
-Open the `File System Explorer` tile in the example hub.
+Open the `File System Explorer` tile.
 
-## Guided Walkthrough
+## What This Example Actually Uses
 
-### 1. Expand and scan the tree
+From `example/lib/examples/file_system_example.dart`:
 
-- Expand folders and move around using pointer or keyboard focus.
-- Notice that folders and files are rendered with different visuals and affordances.
+- `TreeController<FileSystemItem>` with `onNodeRenamed` and `onNodeDeleted` callbacks.
+- `TreeSearchController<FileSystemItem>` with:
+	- `labelProvider: (item) => item.name`
+	- `expansionBehavior: expandMatchesAndAncestors`
+	- `FuzzyTreeFilter.extensionSuffixMatcher` for extension queries like `.dart`.
+- `FileSystemSuperTree` for file/folder-focused defaults.
+- `TreeViewConfig` with:
+	- `enableDragAndDrop: true`
+	- `selectionMode: SelectionMode.multiple`
+	- `namingStrategy: TreeNamingStrategy.contextMenu`
 
-### 2. Open search and filter quickly
+## Workflow Walkthrough
 
-- Open the search input from the example header controls/shortcuts.
-- Type file-oriented queries such as `dart` or extension-style queries like `.dart`.
-- Clear search to restore the full tree.
+### 1. Navigation and selection
 
-This behavior is powered by `TreeSearchController<T>` + `FuzzyTreeFilter`.
+- Select one row and inspect details in the right panel.
+- Multi-select rows and verify bulk-selection detail state.
+- Deselect everything and verify the empty-detail hint state.
 
-### 3. Try context actions
+### 2. Search behavior
 
-- Right-click a node to open contextual actions.
-- Create file/folder, rename, and delete from the menu.
-- Observe that node updates are reflected immediately in the tree.
+- Open search with toolbar icon or `Ctrl/Cmd+F`.
+- Query examples:
+	- `tree`
+	- `read`
+	- `.dart`
+- Verify:
+	- Matched rows remain visible with ancestor context.
+	- No-match state shows a clear recovery action.
+	- `Esc` closes search and restores previous expansion state.
 
-### 4. Change visual preset and sorting
+### 3. Context operations
 
-- Switch theme presets (for example VS Code-like vs Material-like).
-- Change sorting mode and verify how siblings reorder.
-- Confirm that interactions still feel consistent after changing view style.
+- On folder node: create file/folder, rename, delete.
+- On file node: rename, delete.
+- On tree background: create root file/folder, expand all, collapse all.
 
-### 5. Drag and drop nodes
+### 4. Sorting and themes
 
-- Drag a node over folders and between rows.
-- Drop inside or between targets.
-- Invalid moves are guarded to prevent inconsistent tree state.
+- Sort modes: none, alphabetical, folders-first.
+- Theme presets: VS Code, Material, compact.
+- Validate behavior consistency after style and sort changes.
 
-## Useful Integration Pattern
+### 5. Drag-and-drop
 
-```dart
-final FuzzyTreeFilter<FileNodeData> filter = FuzzyTreeFilter<FileNodeData>(
-	customMatchers: <TreeSearchMatcher<FileNodeData>>[
-		FuzzyTreeFilter<FileNodeData>.extensionSuffixMatcher(
-			extensionProvider: (TreeNode<FileNodeData> node) =>
-					node.data.isDirectory ? null : node.data.extension,
-		),
-	],
-);
-```
+- Move selected items above, below, or inside folder targets.
+- Validate cycle guards and invalid move rejection.
+- Repeat drag operations to confirm state consistency.
 
-Use this pattern when you want file-extension-aware matching without rewriting search logic per screen.
+## Side-Effect Checklist for Explorer Integrations
 
-## Side-Effect Checklist For Your Own Explorer
+- Search side effects:
+	- Expansion restore after clear.
+	- No stale highlighted indices after query reset.
+- Selection side effects:
+	- Bulk actions handle missing nodes safely.
+	- Detail panel handles zero/one/many selections.
+- Mutation side effects:
+	- Rename updates underlying model data.
+	- Delete and move operations keep index integrity.
+- Interaction parity:
+	- Mouse, keyboard, right-click/long-press all functional.
 
-- Empty query path: full tree restored cleanly.
-- No-match path: user can clearly recover via visible clear action.
-- Repeated actions: repeated rename, delete, and expand/collapse remain stable.
-- Desktop parity: keyboard, right-click, hover, and focus states are all available.
+## Recommended Extensions
+
+- Persist controller state (`toJson/fromJson`) when reopening the screen.
+- Listen to `controller.events` and persist only structural changes.
+- Add lazy loading for large remote directories.
 
 ## Related Topics
 
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [Todo List Tree](Todo-List-Tree)
-- [Technical Guide](Technical-Guide)
+- [Search and Filtering](Search-and-Filtering)
+- [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [State Persistence and Events](State-Persistence-and-Events)
+- [Async Lazy Loading](Async-Lazy-Loading)
+- [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)

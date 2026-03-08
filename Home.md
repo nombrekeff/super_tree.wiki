@@ -1,20 +1,48 @@
 # Super Tree Wiki
 
-Welcome. If you are new to `super_tree`, this wiki is built to help you get from first render to production-ready tree interactions without guesswork.
+This wiki is the deep technical documentation for `super_tree`, a high-performance and highly customizable tree view package for Flutter.
 
-## Start Here
+If you are integrating this into a production app, read this wiki as a sequence:
 
-1. [Getting Started](Getting-Started): install, render your first tree, and understand the core building blocks.
-2. [File System Explorer](File-System-Explorer): learn desktop-first interactions like search, context menus, and drag-and-drop.
-3. [Todo List Tree](Todo-List-Tree): learn a practical product-style layout with filtering and empty states.
-4. [Technical Guide](Technical-Guide): architecture notes and deeper API direction, with links to pub.dev docs.
+1. Learn the mental model and API surface.
+2. Pick interaction and search strategies.
+3. Validate side effects (state, selection, persistence, empty/no-match/failure states).
+4. Add tests for the behavior you depend on.
 
-## Common Tasks
+## Documentation Map
 
-- I want a minimal tree quickly: go to [Getting Started](Getting-Started).
-- I want VS Code-like interactions: go to [File System Explorer](File-System-Explorer).
-- I want search with domain keywords like `done` and `open`: go to [Todo List Tree](Todo-List-Tree).
-- I want to understand controller/search architecture: go to [Technical Guide](Technical-Guide).
+### Start Here
+
+1. [Getting Started](Getting-Started)
+2. [Core Concepts](Core-Concepts)
+3. [API Reference](API-Reference)
+
+### Core Architecture and State
+
+- [Technical Guide](Technical-Guide)
+- [TreeController Guide](TreeController-Guide)
+- [State Persistence and Events](State-Persistence-and-Events)
+
+### Search and Interaction
+
+- [Search and Filtering](Search-and-Filtering)
+- [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [Async Lazy Loading](Async-Lazy-Loading)
+
+### UI and Integration
+
+- [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- [Examples Cookbook](Examples-Cookbook)
+
+### Quality and Operations
+
+- [Testing and Quality](Testing-and-Quality)
+- [Troubleshooting](Troubleshooting)
+
+### Existing Example Walkthroughs
+
+- [File System Explorer](File-System-Explorer)
+- [Todo List Tree](Todo-List-Tree)
 
 ## Preview Gallery
 
@@ -26,14 +54,20 @@ Welcome. If you are new to `super_tree`, this wiki is built to help you get from
 
 ![Todo tree example preview](images/todo-tree-macos.png)
 
-## What You Will Learn In This Wiki
+## Quick Task Routing
 
-- How `TreeNode<T>`, `TreeController<T>`, and `SuperTreeView<T>` fit together.
-- How to wire reusable fuzzy search (`TreeSearchController<T>` + `FuzzyTreeFilter`).
-- How to support desktop and mobile interaction patterns in one tree UI.
-- How to keep behavior predictable through empty/no-match/repeated-action flows.
+- I need first render fast: [Getting Started](Getting-Started)
+- I need to understand data model and flattening behavior: [Core Concepts](Core-Concepts)
+- I need method-level reference by concern: [API Reference](API-Reference)
+- I need robust search behavior and highlight metadata: [Search and Filtering](Search-and-Filtering)
+- I need desktop-grade interactions (shortcuts, multi-select, drag/drop): [Drag Drop and Selection](Drag-Drop-and-Selection)
+- I need lazy loading with retries: [Async Lazy Loading](Async-Lazy-Loading)
+- I need a ready-to-use file tree or todo tree UI: [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- I need to persist expansion/selection state and react to mutations: [State Persistence and Events](State-Persistence-and-Events)
+- I need a production-readiness checklist and test strategy: [Testing and Quality](Testing-and-Quality)
+- I need known pitfalls and fixes: [Troubleshooting](Troubleshooting)
 
-## Keep Docs And Media In Sync
+## Keep Docs and Media in Sync
 
 Preview images are generated from the example app and committed to the repo.
 
@@ -46,10 +80,3 @@ From the repo root:
 scripts/capture_example_previews.sh
 scripts/sync_preview_images_to_wiki.sh
 ```
-
-## Related Topics
-
-- [Getting Started](Getting-Started)
-- [File System Explorer](File-System-Explorer)
-- [Todo List Tree](Todo-List-Tree)
-- [Technical Guide](Technical-Guide)

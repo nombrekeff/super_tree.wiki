@@ -1,13 +1,12 @@
 # Todo List Tree
 
-## Related Topics
+This example demonstrates a task-oriented tree with:
 
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [File System Explorer](File-System-Explorer)
-- [Technical Guide](Technical-Guide)
-
-This example shows a practical product-style todo workflow with hierarchy, completion state, search filtering, and a detail panel.
+- Hierarchical todo data
+- Parent-child checkbox sync behavior
+- Search with keyword semantics (`done`, `open`, etc.)
+- Drag-and-drop reordering
+- Clear no-match recovery UI
 
 ## Preview
 
@@ -24,64 +23,71 @@ flutter run -d macos
 
 Open the `Todo List` tile.
 
-## Guided Walkthrough
+## Key Building Blocks
 
-### 1. Explore parent/child task structure
+From `example/lib/examples/todo_list_example.dart`:
 
-- Expand task groups to inspect nested subtasks.
-- Select different rows and watch detail context update.
+- `TreeController<TodoItem>` for structure + selection.
+- `TodoListSuperTree` for checkbox-first rendering.
+- `TreeSearchController<TodoItem>` with:
+	- `labelProvider: (item) => item.title`
+	- `expansionBehavior: expandAncestors`
+	- `FuzzyTreeFilter<TodoItem>` keyword rules.
 
-### 2. Toggle completion state
+## Search Semantics in This Example
 
-- Mark a task complete and observe updated visuals.
-- Verify parent/child structure remains intact after repeated toggles.
+Keyword rules are mapped to task status:
 
-### 3. Search with domain keywords
+- `done`, `completed` => `node.data.isCompleted == true`
+- `open`, `pending` => `node.data.isCompleted == false`
 
-- Search with regular terms (`plan`, `meeting`, and similar labels).
-- Search with status keywords like `done`, `completed`, `open`, and `pending`.
-- Clear search and confirm full tree visibility returns.
+This allows both natural-language and status-based filtering.
 
-### 4. Handle empty/no-match state
+## Behavior Walkthrough
 
-- Enter a query that matches nothing.
-- Confirm the no-result panel appears with a clear recovery action.
-- Use "Clear Search" and confirm normal state restores correctly.
+### 1. Parent-child checkbox logic
 
-### 5. Reorder with drag-and-drop
+- Toggle a parent node:
+	- Descendants are updated recursively.
+- Toggle leaf nodes:
+	- Ancestors are recomputed.
+- Tri-state visuals are used when descendants are mixed.
 
-- Drag rows to reorder tasks.
-- Repeat moves to confirm tree behavior remains stable under multiple edits.
+### 2. Search and restore
 
-## Useful Filtering Pattern
+- Open search using toolbar icon or `Ctrl/Cmd+F`.
+- Type both text labels and status keywords.
+- Clear search and verify expansion/visibility restoration.
 
-```dart
-final FuzzyTreeFilter<TodoItem> filter = FuzzyTreeFilter<TodoItem>(
-	keywordRules: <TreeFilterKeywordRule<TodoItem>>[
-		TreeFilterKeywordRule<TodoItem>(
-			keywords: <String>{'done', 'completed'},
-			predicate: (TreeNode<TodoItem> node) => node.data.isCompleted,
-		),
-		TreeFilterKeywordRule<TodoItem>(
-			keywords: <String>{'open', 'pending'},
-			predicate: (TreeNode<TodoItem> node) => !node.data.isCompleted,
-		),
-	],
-);
-```
+### 3. Reordering
 
-This keeps filtering logic readable and testable as your todo model grows.
+- Drag and reorder sibling and nested tasks.
+- Repeat moves to verify no instability after multiple operations.
 
-## Side-Effect Checklist For Your Own Todo Screen
+### 4. Detail and empty states
 
-- First-load state: useful default selection or clear empty detail guidance.
-- No-selection state: detail panel remains informative, not blank/confusing.
-- No-match state: visible recovery action (clear query).
-- Repeated edits: repeated drag, toggle, and delete operations stay predictable.
+- When query returns no visible tasks, the detail pane shows no-result guidance.
+- Clear action should always be visible and recover the full list.
+
+## Side-Effect Checklist for Todo Integrations
+
+- Completion state side effects:
+	- Descendants update correctly.
+	- Ancestors recompute correctly.
+- Search side effects:
+	- No stale query state after closing search.
+	- No stale highlight metadata after clear.
+- Mutation side effects:
+	- Delete does not break selection or focus assumptions.
+	- Reorder preserves node identity and parent references.
+- UX side effects:
+	- No-selection state remains informative.
+	- No-match state has an immediate recovery action.
 
 ## Related Topics
 
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [File System Explorer](File-System-Explorer)
-- [Technical Guide](Technical-Guide)
+- [Prebuilt Widgets and Themes](Prebuilt-Widgets-and-Themes)
+- [Search and Filtering](Search-and-Filtering)
+- [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [Testing and Quality](Testing-and-Quality)
+- [Troubleshooting](Troubleshooting)

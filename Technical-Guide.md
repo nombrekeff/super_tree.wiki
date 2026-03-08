@@ -1,67 +1,99 @@
 # Technical Guide
 
-## Related Topics
+This page is the architecture-level overview. Use it to understand how the package behaves under state changes and why specific design choices exist.
 
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [File System Explorer](File-System-Explorer)
-- [Todo List Tree](Todo-List-Tree)
+For symbol-level API docs, use pub.dev:
 
-This guide is the practical bridge between quick-start usage and full API reference.
-If you are looking for complete symbol-level documentation, use pub.dev as the source of truth.
+- Package: https://pub.dev/packages/super_tree
+- API docs: https://pub.dev/documentation/super_tree/latest/
 
-## Architecture In Plain Terms
+## The Core Runtime Model
 
-- `TreeNode<T>`: immutable-ish domain units that represent your hierarchy.
-- `TreeController<T>`: state and mutation engine (selection, expansion, create/move/remove, rename).
-- `SuperTreeView<T>`: efficient flat-list renderer over visible nodes.
-- `TreeSearchController<T>`: query orchestration that applies filtering and expansion behavior.
+`super_tree` separates concerns into four layers:
 
-The package keeps business logic in controllers so tree behavior is testable outside widget rendering.
+1. Model layer: `TreeNode<T>` and optional domain payloads (`FileSystemItem`, `TodoItem`, custom models).
+2. State layer: `TreeController<T>` manages expansion, selection, structural mutations, filtering, and lazy loading state.
+3. Search orchestration layer: `TreeSearchController<T>` composes matching + expansion behavior during active query state.
+4. View layer: `SuperTreeView<T>` renders visible nodes from a flattened list and wires desktop/mobile interactions.
 
-## State And Side-Effects To Watch
+This architecture keeps business behavior testable without a widget harness, while still enabling rich UI behavior in widgets.
 
-When changing tree behavior, check both direct and indirect effects:
+## Why Flat Visible Lists Matter
 
-- State transitions: selection, expansion, rename mode, drag/drop ordering.
-- UI surfaces: row rendering, highlights, empty states, no-match states.
-- Interaction parity: keyboard, pointer, right-click/long-press.
-- Repeated actions: toggling search repeatedly, repeated moves/expands, and retry flows.
+Tree data is hierarchical, but rendering is list-based:
 
-## Search Stack
+- The controller computes `flatVisibleNodes`.
+- Expand/collapse mostly uses delta updates (insert/remove visible descendants) instead of full rebuilds.
+- Fallback rebuild (`_rebuildFlatList`) is used when needed for correctness.
 
-Use `TreeSearchController<T>` with a matcher strategy:
+This gives predictable rendering costs tied to visible nodes rather than total tree size.
 
-- `defaultTreeFuzzyMatcher`: good default for many cases.
-- `FuzzyTreeFilter<T>`: reusable composition for keyword rules and custom matchers.
-- `TreeSearchExpansionBehavior`: controls whether ancestors/matches auto-expand while searching.
+## State Domains and Their Side Effects
 
-For concrete examples, see the file-system and todo example pages.
+When you implement features, treat these as separate state domains:
 
-## Recommended Workflow For Real Screens
+- Structure state: add/remove/move nodes, parent references, root ordering.
+- Visibility state: expansion, filter activation, search query.
+- Selection state: single/multi/range selection and anchor node.
+- Edit state: renaming node ID and temporary `isNew` nodes.
+- Async state: lazy loading status (`idle/loading/error/loaded`) and retry behavior.
+- Integrity state: non-fatal graph validation issues (`duplicateId`, `circularReference`).
 
-1. Start with static `roots` and `SuperTreeView<T>`.
-2. Introduce `TreeController<T>` once you need edits or external commands.
-3. Add `TreeSearchController<T>` for search UX.
-4. Verify empty/no-match/repeated-action paths before shipping.
-5. Add widget and controller tests for high-risk interaction paths.
+A change in one domain often affects another. Example: active search changes visibility, which affects keyboard traversal and range selection behavior.
 
-## Source References
+## Desktop-First Interaction Model
 
-- `example/lib/main.dart`
-- `example/lib/examples/file_system_example.dart`
-- `example/lib/examples/todo_list_example.dart`
-- `test/controllers_test.dart`
-- `test/widgets_test.dart`
+`SuperTreeView` ships with built-in keyboard intents/actions:
 
-## API Docs
+- Navigation: up/down/home/end.
+- Expansion traversal: right/left.
+- Primary action: enter.
+- Toggle expansion: space.
+- Range extension: shift + up/down.
 
-- Pub package page: https://pub.dev/packages/super_tree
-- API reference: https://pub.dev/documentation/super_tree/latest/
+This is important when building file-explorer style UIs and parity with desktop expectations.
 
-## Related Topics
+## Search and Filter Pipeline
 
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [File System Explorer](File-System-Explorer)
-- [Todo List Tree](Todo-List-Tree)
+Search is not just text matching. It is a pipeline:
+
+1. Query normalization and snapshot of expansion state.
+2. Match computation over all nodes (`labelProvider` + matcher strategy).
+3. Expansion behavior application (`expandAncestors`, `expandMatches`, etc.).
+4. Filter application to the tree controller, including match index metadata.
+5. Optional expansion restore on clear.
+
+Details: [Search and Filtering](Search-and-Filtering)
+
+## Integrity and Failure Model
+
+The controller rejects invalid graph operations and keeps the tree alive:
+
+- Duplicate IDs are rejected.
+- Circular references are rejected.
+- `lastIntegrityIssue` and per-node issue map provide diagnosable metadata.
+
+This prevents silent corruption and gives the host app visibility into what was blocked.
+
+Details: [TreeController Guide](TreeController-Guide), [Troubleshooting](Troubleshooting)
+
+## Recommended Implementation Sequence
+
+1. Build data model with stable IDs.
+2. Render with `SuperTreeView` and a minimal builder set.
+3. Introduce `TreeController` for runtime mutations.
+4. Add search (`TreeSearchController` + `FuzzyTreeFilter`) only when needed.
+5. Add lazy loading if full data is not available at startup.
+6. Persist UI interaction state (`toJson/fromJson`) if users revisit the screen.
+7. Add tests for high-risk flows (move, delete, search clear, lazy loading retry, no-match state).
+
+## Deep-Dive Pages
+
+- [Core Concepts](Core-Concepts)
+- [API Reference](API-Reference)
+- [TreeController Guide](TreeController-Guide)
+- [Search and Filtering](Search-and-Filtering)
+- [Drag Drop and Selection](Drag-Drop-and-Selection)
+- [Async Lazy Loading](Async-Lazy-Loading)
+- [State Persistence and Events](State-Persistence-and-Events)
+- [Testing and Quality](Testing-and-Quality)
