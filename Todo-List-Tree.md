@@ -1,38 +1,87 @@
 # Todo List Tree
 
-This example demonstrates hierarchical task management with checkboxes, search, and drag-and-drop.
+## Related Topics
+
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [File System Explorer](File-System-Explorer)
+- [Technical Guide](Technical-Guide)
+
+This example shows a practical product-style todo workflow with hierarchy, completion state, search filtering, and a detail panel.
 
 ## Preview
 
 ![Todo tree example preview](images/todo-tree-macos.png)
 
-## What This Example Demonstrates
-
-- Parent/child todo hierarchy and completion state rendering
-- Search filtering with empty/no-result handling
-- Drag-and-drop reordering and tree edits
-- Side panel pattern for detail/empty states
-
 ## Run It
 
-From the main repo root:
+From the repository root:
 
 ```bash
 cd example
 flutter run -d macos
 ```
 
-Then open the `Todo List` tile.
+Open the `Todo List` tile.
 
-## Capture/Recapture Preview
+## Guided Walkthrough
 
-```bash
-scripts/capture_example_previews.sh
-scripts/sync_preview_images_to_wiki.sh
+### 1. Explore parent/child task structure
+
+- Expand task groups to inspect nested subtasks.
+- Select different rows and watch detail context update.
+
+### 2. Toggle completion state
+
+- Mark a task complete and observe updated visuals.
+- Verify parent/child structure remains intact after repeated toggles.
+
+### 3. Search with domain keywords
+
+- Search with regular terms (`plan`, `meeting`, and similar labels).
+- Search with status keywords like `done`, `completed`, `open`, and `pending`.
+- Clear search and confirm full tree visibility returns.
+
+### 4. Handle empty/no-match state
+
+- Enter a query that matches nothing.
+- Confirm the no-result panel appears with a clear recovery action.
+- Use "Clear Search" and confirm normal state restores correctly.
+
+### 5. Reorder with drag-and-drop
+
+- Drag rows to reorder tasks.
+- Repeat moves to confirm tree behavior remains stable under multiple edits.
+
+## Useful Filtering Pattern
+
+```dart
+final FuzzyTreeFilter<TodoItem> filter = FuzzyTreeFilter<TodoItem>(
+	keywordRules: <TreeFilterKeywordRule<TodoItem>>[
+		TreeFilterKeywordRule<TodoItem>(
+			keywords: <String>{'done', 'completed'},
+			predicate: (TreeNode<TodoItem> node) => node.data.isCompleted,
+		),
+		TreeFilterKeywordRule<TodoItem>(
+			keywords: <String>{'open', 'pending'},
+			predicate: (TreeNode<TodoItem> node) => !node.data.isCompleted,
+		),
+	],
+);
 ```
 
-## TODO (Wiki Expansion)
+This keeps filtering logic readable and testable as your todo model grows.
 
-- Add guided walkthrough for creating/editing/deleting todo nodes.
-- Add keyboard flow notes for desktop users.
-- Add advanced filtering examples (`done`, `open`, custom predicates).
+## Side-Effect Checklist For Your Own Todo Screen
+
+- First-load state: useful default selection or clear empty detail guidance.
+- No-selection state: detail panel remains informative, not blank/confusing.
+- No-match state: visible recovery action (clear query).
+- Repeated edits: repeated drag, toggle, and delete operations stay predictable.
+
+## Related Topics
+
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [File System Explorer](File-System-Explorer)
+- [Technical Guide](Technical-Guide)
